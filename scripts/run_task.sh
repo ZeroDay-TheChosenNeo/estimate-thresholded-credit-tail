@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+TASK="${1:-task}"; MODE="${2:-oracle}"; TASK="${TASK%/}"
+NAME="estimate-thresholded-credit-tail"; IMAGE="agent-eval/${NAME}:local"; CONTAINER="pg-${NAME}-$$"
+[ -d "$TASK/environment" ] || { echo "no environment/ under $TASK" >&2; exit 2; }
+cleanup(){ docker rm -f "$CONTAINER" >/dev/null 2>&1 || true; }; trap cleanup EXIT
+docker build -q -t "$IMAGE" "$TASK/environment" >/dev/null
+docker run -d --name "$CONTAINER" --cpus 2 --memory 4g "$IMAGE" sleep infinity >/dev/null
+if [ "$MODE" = oracle ]; then echo "==> solver phase (tests/ not present)"; docker cp "$TASK/solution/." "$CONTAINER:/solution" >/dev/null; docker exec "$CONTAINER" bash /solution/solve.sh; fi
+echo "==> verifier phase"; docker cp "$TASK/tests/." "$CONTAINER:/tests" >/dev/null; docker exec "$CONTAINER" bash /tests/test.sh
+R="$(docker exec "$CONTAINER" cat /logs/verifier/reward.txt 2>/dev/null || echo 0)"; echo "==> reward: $R"
+case "$MODE" in oracle) [ "$R" = 1 ];; nop) [ "$R" = 0 ];; *) exit 2;; esac

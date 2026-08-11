@@ -1,0 +1,22 @@
+artifacts = ["/app/credit_tail_report.json"]
+
+[task]
+name = "agent-eval/estimate-thresholded-credit-tail"
+description = "Estimate policy-specific default probability and registered-threshold expected shortfall from censored credit exposures."
+
+[metadata]
+author_name = "ZeroDay-TheChosenNeo"
+author_email = "271747999+ZeroDay-TheChosenNeo@users.noreply.github.com"
+category = "data_science"
+subcategory = "causal_inference"
+task_objective = ["analyze", "compare_or_select"]
+artifact_type = ["generated_output_artifact"]
+domain = "credit-risk"
+tags = ["expected-shortfall", "censoring", "randomized-audits", "missing-data", "inverse-probability-weighting"]
+expert_time_estimate_hours = 8.0
+difficulty_explanation = """
+Policy assignment varies with applicant prognosis, limits censor latent exposure, and recoveries are selectively
+reported. Solvers must recover two distinct policy-level functionals in a common applicant population, including
+a ratio-defined tail estimand whose membership is only observed at the intersection of two sampling mechanisms.
+Precise booked-loan and complete-case summaries target different quantities and can reverse the policy choice.
+"""
